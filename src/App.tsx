@@ -107,7 +107,7 @@ export default function App() {
               <p className="hero-summary">{t.heroSummary}</p>
               <div className="hero-actions">
                 <a className="btn btn-solid" href="#work">{t.viewWork}</a>
-                <a className="btn btn-ghost" href={links.cv} download>{t.downloadCv}</a>
+                <a className="btn btn-ghost" href={links.cv[lang]} download>{t.downloadCv}</a>
               </div>
             </div>
           </div>
@@ -127,17 +127,15 @@ export default function App() {
               <p className="about-text">
                 {t.about.split(' ').map((w, i) => <span className="word" key={i}>{w} </span>)}
               </p>
-              <div className="about-side">
-                <Avatar3D hello={t.avatarHello} alt={t.avatarAlt} />
-                <dl className="facts">
-                  {t.facts.map(([k, v]) => (
-                    <div key={k}>
-                      <dt>{k}</dt>
-                      <dd>{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
+              <Avatar3D text={t.avatar} />
+              <dl className="facts">
+                {t.facts.map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </section>
 
@@ -198,8 +196,7 @@ export default function App() {
                     <h3>{c.role}</h3>
                     <p className="step-place">{c.place}</p>
                     <p>{c.text}</p>
-                  </div>
-                </li>
+                  </div>                </li>
               ))}
             </ol>
           </section>
@@ -244,6 +241,10 @@ export default function App() {
       </main>
 
       <footer className="contact" id="contact">
+        <div className="contact-person">
+          <img src="/media/cristian.webp" alt={lang === 'es' ? 'Foto de Cristian Solano' : 'Photo of Cristian Solano'} width={377} height={377} loading="lazy" />
+          <p><strong>Cristian Solano</strong><span>{t.role}</span></p>
+        </div>
         <h2 className="contact-title">{t.contactTitle}</h2>
         <p className="contact-text">{t.contactText}</p>
         <div className="contact-mail">
@@ -255,7 +256,7 @@ export default function App() {
           <p>
             <a href={links.github} target="_blank" rel="noreferrer">GitHub</a>
             <a href={links.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-            <a href={links.cv} download>{t.downloadCv}</a>
+            <a href={links.cv[lang]} download>{t.downloadCv}</a>
           </p>
           <p>{t.place}<br />{t.langs}</p>
           <p>{t.madeBy}<br />© 2026</p>

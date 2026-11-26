@@ -1,5 +1,10 @@
 # Copia este archivo como .dev.vars (no se sube a git) y pega tu clave.
 # Groq: se crea en https://console.groq.com/keys
 GROQ_API_KEY="gsk_..."
-# Alternativa: si no hay clave de Groq, se usa Claude (https://console.anthropic.com → API Keys)
+# Respaldos opcionales: si Groq falla o se queda sin cuota, se prueba en este orden.
+# OpenRouter: https://openrouter.ai/keys (necesita créditos para openai/gpt-oss-120b)
+# OPENROUTER_API_KEY="sk-or-..."
+# Gemini: https://aistudio.google.com/apikey
+# GEMINI_API_KEY="AIza..."
+# Último respaldo: Claude (https://console.anthropic.com → API Keys)
 # ANTHROPIC_API_KEY="sk-ant-..."

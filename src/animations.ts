@@ -116,6 +116,11 @@ export function animate(root: HTMLElement) {
       scrollTrigger: { trigger: '.stack-grid', start: 'top 80%' },
     })
 
+    // The photo pops in with a slight turn, then the name and role slide out beside it.
+    gsap.timeline({ scrollTrigger: { trigger: '.contact-person', start: 'top 85%' } })
+      .from('.contact-person img', { scale: 0.5, rotate: -12, opacity: 0, duration: 0.9, ease: 'back.out(1.8)' })
+      .from('.contact-person p > *', { x: -18, opacity: 0, duration: 0.6, stagger: 0.08, ease: 'expo.out' }, '-=0.45')
+
     gsap.from('.contact-title', {
       opacity: 0, y: 60, duration: 1.1, ease: 'expo.out',
       scrollTrigger: { trigger: '.contact', start: 'top 70%' },

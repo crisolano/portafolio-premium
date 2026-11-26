@@ -1,0 +1,338 @@
+<!doctype html>
+<!--
+  Source of the résumé PDFs in public/. One file, two languages: #es (default) or #en.
+  Regenerate both (Edge, from the repo root):
+    "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf="$PWD/public/cv-cristian-solano.pdf" "file:///$PWD/cv/cv.html#es"
+    "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf="$PWD/public/cv-cristian-solano-en.pdf" "file:///$PWD/cv/cv.html#en"
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Cristian Solano — CV</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=block" />
+<style>
+  /* Same tokens as the portfolio (src/index.css). */
+  :root {
+    --ink: #0e1419;
+    --ink-soft: #1b232b;
+    --paper: #ffffff;
+    --text: #15191c;
+    --muted: #5d656b;
+    --line: #d3d7d1;
+    --cobalt: #2f54ff;
+    --amber: #f2a33a;
+    --on-dark: #eef1f4;
+    --on-dark-muted: #9aa6b1;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 210mm; height: 297mm; }
+  body {
+    font-family: 'Archivo', system-ui, sans-serif;
+    font-size: 8.3pt;
+    line-height: 1.38;
+    color: var(--text);
+    background: var(--paper);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  a { color: inherit; text-decoration: none; }
+  ul { list-style: none; }
+
+  .page { display: grid; grid-template-columns: 66mm 1fr; height: 297mm; overflow: hidden; }
+
+  /* ---------- sidebar ---------- */
+  .side {
+    position: relative;
+    background: var(--ink);
+    color: var(--on-dark);
+    padding: 10mm 7mm 8mm;
+    display: flex;
+    flex-direction: column;
+    gap: 5mm;
+  }
+  /* The cobalt thread from the hero film. */
+  .side::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 1.6mm;
+    background: linear-gradient(var(--cobalt) 80%, var(--amber));
+  }
+  .photo {
+    width: 34mm; height: 34mm;
+    border-radius: 50%;
+    object-fit: cover;
+    align-self: center;
+    border: 1mm solid var(--ink-soft);
+    box-shadow: 0 0 0 0.6mm var(--cobalt);
+  }
+  .side h2 {
+    margin-bottom: 2.2mm;
+    color: var(--on-dark-muted);
+    font-size: 7.4pt;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .contact { font-size: 7.6pt; }
+  .contact li { display: grid; grid-template-columns: 4.2mm 1fr; gap: 1.6mm; align-items: center; margin-bottom: 1.3mm; overflow-wrap: anywhere; }
+  .contact li:nth-child(2) { font-size: 6.9pt; letter-spacing: -0.01em; } /* the long email, kept on one line */
+  .contact svg { width: 3.4mm; height: 3.4mm; fill: var(--cobalt); }
+  .contact a:hover { text-decoration: underline; }
+  .skills div { margin-bottom: 2mm; }
+  .skills dt { font-weight: 650; color: #fff; }
+  .skills dd { color: var(--on-dark-muted); }
+  .langs li { display: flex; justify-content: space-between; margin-bottom: 1mm; }
+  .langs span { color: var(--on-dark-muted); }
+  .courses li { margin-bottom: 2mm; }
+  .courses strong { display: block; font-weight: 600; color: #fff; }
+  .courses span { color: var(--on-dark-muted); }
+
+  /* ---------- main ---------- */
+  .main { padding: 10mm 11mm 8mm 10mm; display: flex; flex-direction: column; gap: 3.6mm; }
+  .name {
+    font-size: 29pt;
+    font-weight: 800;
+    font-variation-settings: 'wdth' 118;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+  }
+  .role { margin-top: 2.6mm; font-size: 10.5pt; font-weight: 700; font-variation-settings: 'wdth' 108; }
+  .role em { font-style: normal; color: var(--cobalt); }
+  .site {
+    display: inline-flex; align-items: center; gap: 1.8mm;
+    margin-top: 2.4mm;
+    padding: 1mm 3.2mm;
+    border-radius: 999px;
+    background: var(--cobalt);
+    color: #fff;
+    font-size: 8.4pt;
+    font-weight: 600;
+  }
+  .site::before { content: ''; width: 1.6mm; height: 1.6mm; border-radius: 50%; background: var(--amber); }
+
+  .main h2 {
+    display: flex; align-items: center; gap: 2.5mm;
+    margin-bottom: 2.2mm;
+    font-size: 9.6pt;
+    font-weight: 750;
+    font-variation-settings: 'wdth' 112;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .main h2::after { content: ''; flex: 1; height: 0.3mm; background: var(--line); }
+  .summary { color: #2a3036; font-size: 8.6pt; }
+  .summary strong { font-weight: 650; color: var(--text); }
+
+  /* Timeline rows, like the portfolio's flow line: cobalt dots, amber for what is current. */
+  .rows { position: relative; padding-left: 4.5mm; }
+  .rows::before { content: ''; position: absolute; left: 0.75mm; top: 1.6mm; bottom: 1.6mm; width: 0.3mm; background: var(--line); }
+  .row { position: relative; margin-bottom: 1.8mm; }
+  .row:last-child { margin-bottom: 0; }
+  .row::before {
+    content: ''; position: absolute; left: -4.5mm; top: 1.3mm;
+    width: 1.8mm; height: 1.8mm; border-radius: 50%;
+    background: var(--cobalt);
+  }
+  .row.now::before { background: var(--amber); box-shadow: 0 0 0 0.7mm rgb(242 163 58 / 0.3); }
+  .row-head { display: flex; justify-content: space-between; gap: 3mm; align-items: baseline; }
+  .row h3 { font-size: 9.4pt; font-weight: 700; }
+  .when { flex: none; color: var(--muted); font-size: 7.8pt; font-weight: 600; }
+  .now .when { color: #b86e0c; }
+  .place { color: var(--cobalt); font-weight: 600; }
+  .row p { color: #2a3036; }
+  .row ul { margin-top: 0.6mm; }
+  .row li { position: relative; padding-left: 3mm; color: #2a3036; }
+  .row li::before { content: '›'; position: absolute; left: 0; color: var(--cobalt); font-weight: 700; }
+
+  .project { margin-bottom: 2mm; break-inside: avoid; }
+  .project:last-child { margin-bottom: 0; }
+  .project-head { display: flex; justify-content: space-between; gap: 3mm; align-items: baseline; }
+  .project h3 { font-size: 9.4pt; font-weight: 700; }
+  .project h3 small { margin-left: 1.5mm; color: var(--muted); font-size: 7.6pt; font-weight: 500; }
+  .project .link { flex: none; color: var(--cobalt); font-size: 7.8pt; font-weight: 600; }
+  .project p { color: #2a3036; }
+  .tags { display: flex; flex-wrap: wrap; gap: 1mm; margin-top: 1mm; }
+  .tags li { padding: 0.1mm 1.8mm; border: 0.25mm solid var(--line); border-radius: 999px; color: var(--muted); font-size: 7pt; }
+</style>
+</head>
+<body>
+<div class="page" id="cv"></div>
+
+<script>
+const ICON = {
+  phone: 'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z',
+  mail: 'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z',
+  web: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8 8 0 0 1 18.9 8zM12 4.04A14 14 0 0 1 13.9 8h-3.8A14 14 0 0 1 12 4.04zM4.26 14a8.2 8.2 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4zm.82 2h2.95a15.7 15.7 0 0 0 1.38 3.56A8 8 0 0 1 5.08 16zM8.03 8H5.08a8 8 0 0 1 4.33-3.56A15.7 15.7 0 0 0 8.03 8zM12 19.96A14 14 0 0 1 10.1 16h3.8A14 14 0 0 1 12 19.96zM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4zm.25 5.56A15.7 15.7 0 0 0 15.97 16h2.95a8 8 0 0 1-4.33 3.56zM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.2 8.2 0 0 1 0 4z',
+  github: 'M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z',
+  linkedin: 'M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.3 10H5.7v8h2.6zM7 5.8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM18.3 13.2c0-2.4-1.3-3.4-3-3.4a2.6 2.6 0 0 0-2.4 1.3V10h-2.5v8H13v-4.2c0-1.1.2-2.2 1.6-2.2s1.4 1.3 1.4 2.3V18h2.6z',
+  pin: 'M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z',
+}
+
+const SITE = 'https://portafolio-cristian.pages.dev'
+const contact = [
+  ['phone', '+57 317 4172 429', 'tel:+573174172429'],
+  ['mail', 'solanochaparrocristian101@gmail.com', 'mailto:solanochaparrocristian101@gmail.com'],
+  ['web', 'portafolio-cristian.pages.dev', SITE],
+  ['github', 'github.com/crisolano', 'https://github.com/crisolano'],
+  ['linkedin', 'in/cristian-ferney-solano-chaparro', 'https://www.linkedin.com/in/cristian-ferney-solano-chaparro-5a695a433/'],
+]
+
+const projects = [
+  { name: 'Panadería Ricuras del Maíz', url: 'https://ricurasdelmaiz.com', link: 'ricurasdelmaiz.com',
+    tags: ['React', 'TypeScript', 'Tailwind CSS', 'GSAP', 'Cloudflare Workers'] },
+  { name: 'Copiloto de Seguridad Vial', url: 'https://copiloto-seguridad-vial.vercel.app', link: 'copiloto-seguridad-vial.vercel.app',
+    tags: ['React', 'Supabase', 'Claude API', 'Gemini API', 'Leaflet', 'Vercel'] },
+  { name: 'Gestión Operativa Campuslands', url: 'https://github.com/crisolano/Hackaton-CharlieKode', link: 'GitHub',
+    tags: ['Python', 'FastAPI', 'HTMX', 'PostgreSQL', 'Docker'] },
+  { name: 'TalentFlow AI', url: 'https://github.com/crisolano/TalentFlowAI', link: 'GitHub',
+    tags: ['n8n', 'Groq', 'LangChain', 'Google Sheets', 'Telegram'] },
+  { name: 'Portafolio con asistente IA', url: SITE, link: 'portafolio-cristian.pages.dev',
+    tags: ['React', 'TypeScript', 'Three.js', 'GSAP', 'Groq', 'Cloudflare Pages'] },
+]
+
+const T = {
+  es: {
+    lang: 'es',
+    role: 'Desarrollador Full Stack Junior · <em>Automatización e IA</em>',
+    site: 'Mira mis proyectos en vivo: portafolio-cristian.pages.dev',
+    place: 'Piedecuesta, Santander, Colombia',
+    h: { contact: 'Contacto', skills: 'Habilidades', langs: 'Idiomas', courses: 'Cursos', profile: 'Perfil', exp: 'Experiencia', projects: 'Proyectos', edu: 'Formación' },
+    skills: [
+      ['Frontend', 'HTML, CSS, JavaScript, TypeScript, React, Tailwind CSS, Vite'],
+      ['Backend', 'Python (FastAPI, Django), Java (Spring Boot), APIs REST'],
+      ['Bases de datos', 'PostgreSQL, MySQL, Supabase'],
+      ['IA y automatización', 'n8n, Claude API, Gemini API, Groq, LangChain, function calling'],
+      ['DevOps y herramientas', 'Git, GitHub, Docker, Linux, Vercel, Cloudflare'],
+      ['Metodologías', 'Scrum, Gitflow'],
+    ],
+    langs: [['Español', 'Nativo'], ['Inglés', 'C1']],
+    courses: [
+      ['Desarrollo de Software con Python apoyado por IA', 'Campuslands y Eurecat Academy · 2026'],
+      ['Fundamentos de Python 1', 'Cisco Networking Academy · UIS · 2023'],
+    ],
+    profile: 'Desarrollador full stack junior que <strong>construye y publica productos reales</strong>: el sitio en producción de una panadería, un copiloto de voz con IA y automatizaciones con n8n. Trabajo con <strong>React y TypeScript</strong>, <strong>Python y Java</strong> y bases de datos SQL, y despliego con Docker, Vercel y Cloudflare. Practicante full stack en Lácteos La Esmeralda y técnico en formación en Campuslands. Busco mi primer empleo como desarrollador, remoto o presencial.',
+    exp: [{
+      role: 'Practicante Full Stack Junior', place: 'Lácteos La Esmeralda · Contrato de aprendizaje', when: '2026 – hoy', now: true,
+      points: ['Desarrollo y mantenimiento de funcionalidades full stack en todo el ciclo: análisis, implementación, pruebas y despliegue.'],
+    }],
+    projects: [
+      ['En producción · individual', 'Sitio de una panadería real de Piedecuesta: catálogo con filtros, carrito que arma el pedido por WhatsApp, SEO local y cabeceras de seguridad. Partí de un prototipo hecho con IA, lo audité y lo reconstruí con información confirmada por el negocio.'],
+      ['Hackathon · individual', 'Copiloto de voz con IA para conductores: un agente con 4 herramientas (function calling) consulta la ruta, registra novedades en formato PESV y escala incidentes graves a un centro de control en tiempo real.'],
+      ['Hackathon · equipo de 4', 'Reserva de salas, préstamo de equipos y triaje de incidencias con IA. Definí el stack, los sprints y el flujo Gitflow; construí la interfaz web y endurecí el contenedor Docker.'],
+      ['Automatización', 'Preselección de candidatos: un flujo de n8n extrae el texto de la hoja de vida, la evalúa con IA, calcula un puntaje de 0 a 100 y avisa por Telegram cuando es alto.'],
+      ['En producción · individual', 'Sitio personal con avatar 3D, animaciones al hacer scroll y un chat con IA que responde sobre mi perfil desde una función de Cloudflare que protege la clave y limita el abuso.'],
+    ],
+    edu: [
+      { role: 'Técnico en Desarrollo de Software Full Stack', place: 'Campuslands', when: 'ene 2026 – feb 2027', now: true, text: 'Formación intensiva por proyectos con Scrum: frontend, backend, bases de datos y despliegue.' },
+      { role: 'Cyber Defense Academy', place: 'Campuslands', when: 'En curso', now: true, text: 'Ciberseguridad defensiva, en paralelo con el técnico.' },
+      { role: 'Técnico en Contabilización de Operaciones Financieras', place: 'SENA', when: '2025' },
+      { role: 'Bachiller Técnico Comercial', place: 'Centro de Comercio de Piedecuesta', when: '2025' },
+    ],
+  },
+  en: {
+    lang: 'en',
+    role: 'Junior Full Stack Developer · <em>Automation and AI</em>',
+    site: 'See my projects live: portafolio-cristian.pages.dev',
+    place: 'Piedecuesta, Santander, Colombia',
+    h: { contact: 'Contact', skills: 'Skills', langs: 'Languages', courses: 'Courses', profile: 'Profile', exp: 'Experience', projects: 'Projects', edu: 'Education' },
+    skills: [
+      ['Frontend', 'HTML, CSS, JavaScript, TypeScript, React, Tailwind CSS, Vite'],
+      ['Backend', 'Python (FastAPI, Django), Java (Spring Boot), REST APIs'],
+      ['Databases', 'PostgreSQL, MySQL, Supabase'],
+      ['AI and automation', 'n8n, Claude API, Gemini API, Groq, LangChain, function calling'],
+      ['DevOps and tools', 'Git, GitHub, Docker, Linux, Vercel, Cloudflare'],
+      ['Methodologies', 'Scrum, Gitflow'],
+    ],
+    langs: [['Spanish', 'Native'], ['English', 'C1']],
+    courses: [
+      ['AI-Assisted Software Development with Python', 'Campuslands and Eurecat Academy · 2026'],
+      ['Python Essentials 1', 'Cisco Networking Academy · UIS · 2023'],
+    ],
+    profile: 'Junior full stack developer who <strong>builds and ships real products</strong>: the live website of a bakery, an AI voice copilot and n8n automations. I work with <strong>React and TypeScript</strong>, <strong>Python and Java</strong> and SQL databases, and deploy with Docker, Vercel and Cloudflare. Full stack intern at Lácteos La Esmeralda and technical program student at Campuslands. Looking for my first developer job, remote or on-site.',
+    exp: [{
+      role: 'Junior Full Stack Intern', place: 'Lácteos La Esmeralda · Apprenticeship contract', when: '2026 – now', now: true,
+      points: ['Build and maintain full stack features across the whole cycle: analysis, implementation, testing and deployment.'],
+    }],
+    projects: [
+      ['Live · solo', 'Website for a real bakery in Piedecuesta: filtered catalog, a cart that sends the order through WhatsApp, local SEO and security headers. I started from an AI-made prototype, audited it and rebuilt it using only information confirmed by the business.'],
+      ['Hackathon · solo', 'AI voice copilot for drivers: an agent with 4 tools (function calling) checks the route, logs incidents in PESV format and escalates serious ones to a real-time control center.'],
+      ['Hackathon · team of 4', 'Room booking, equipment loans and AI incident triage. I chose the stack, planned the sprints and the Gitflow workflow, built the web interface and hardened the Docker container.'],
+      ['Automation', 'Candidate screening: an n8n workflow extracts the résumé text, evaluates it with AI, scores it from 0 to 100 and sends a Telegram alert when the score is high.'],
+      ['Live · solo', 'Personal site with a 3D avatar, scroll animations and an AI chat that answers questions about me from a Cloudflare function that keeps the key private and limits abuse.', 'Portfolio with AI assistant'],
+    ],
+    edu: [
+      { role: 'Full Stack Software Development Technician', place: 'Campuslands', when: 'Jan 2026 – Feb 2027', now: true, text: 'Intensive project-based training with Scrum: frontend, backend, databases and deployment.' },
+      { role: 'Cyber Defense Academy', place: 'Campuslands', when: 'In progress', now: true, text: 'Defensive cybersecurity, alongside the technical program.' },
+      { role: 'Financial Operations Accounting Technician', place: 'SENA', when: '2025' },
+      { role: 'Commercial Technical High School Diploma', place: 'Centro de Comercio de Piedecuesta', when: '2025' },
+    ],
+  },
+}
+
+const t = T[location.hash === '#en' ? 'en' : 'es']
+document.documentElement.lang = t.lang
+const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`
+const row = (r) => `
+  <div class="row${r.now ? ' now' : ''}">
+    <div class="row-head"><h3>${r.role}</h3><span class="when">${r.when}</span></div>
+    <div class="place">${r.place}</div>
+    ${r.text ? `<p>${r.text}</p>` : ''}
+    ${r.points ? `<ul>${r.points.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}
+  </div>`
+
+document.getElementById('cv').innerHTML = `
+  <aside class="side">
+    <img class="photo" src="foto.png" alt="Cristian Solano" />
+    <section>
+      <h2>${t.h.contact}</h2>
+      <ul class="contact">
+        ${contact.map(([k, label, href]) => `<li>${icon(k)}<a href="${href}">${label}</a></li>`).join('')}
+        <li>${icon('pin')}<span>${t.place}</span></li>
+      </ul>
+    </section>
+    <section>
+      <h2>${t.h.skills}</h2>
+      <dl class="skills">${t.skills.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    </section>
+    <section>
+      <h2>${t.h.langs}</h2>
+      <ul class="langs">${t.langs.map(([k, v]) => `<li>${k}<span>${v}</span></li>`).join('')}</ul>
+    </section>
+    <section>
+      <h2>${t.h.courses}</h2>
+      <ul class="courses">${t.courses.map(([k, v]) => `<li><strong>${k}</strong><span>${v}</span></li>`).join('')}</ul>
+    </section>
+  </aside>
+  <main class="main">
+    <header>
+      <h1 class="name">CRISTIAN<br />SOLANO</h1>
+      <p class="role">${t.role}</p>
+      <a class="site" href="${SITE}">${t.site}</a>
+    </header>
+    <section>
+      <h2>${t.h.profile}</h2>
+      <p class="summary">${t.profile}</p>
+    </section>
+    <section>
+      <h2>${t.h.exp}</h2>
+      <div class="rows">${t.exp.map(row).join('')}</div>
+    </section>
+    <section>
+      <h2>${t.h.projects}</h2>
+      ${projects.map((p, i) => `
+        <article class="project">
+          <div class="project-head"><h3>${t.projects[i][2] || p.name}<small>${t.projects[i][0]}</small></h3><a class="link" href="${p.url}">${p.link}</a></div>
+          <p>${t.projects[i][1]}</p>
+          <ul class="tags">${p.tags.map((x) => `<li>${x}</li>`).join('')}</ul>
+        </article>`).join('')}
+    </section>
+    <section>
+      <h2>${t.h.edu}</h2>
+      <div class="rows">${t.edu.map(row).join('')}</div>
+    </section>
+  </main>`
+</script>
+</body>
+</html>

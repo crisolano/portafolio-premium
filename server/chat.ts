@@ -1,8 +1,10 @@
 import { CANARY, OFF_TOPIC, ON_TOPIC, REFUSAL, SYSTEM_PROMPT } from './prompt'
 
 export type Env = {
-  /** Groq key. If set, the assistant uses Groq; otherwise it uses Anthropic. */
+  /** Model keys, tried in this order: Groq, OpenRouter, Gemini, Anthropic. Any one is enough. */
   GROQ_API_KEY?: string
+  OPENROUTER_API_KEY?: string
+  GEMINI_API_KEY?: string
   ANTHROPIC_API_KEY?: string
   /** Optional: signs the assistant's replies. Falls back to a key derived from the API key. */
   CHAT_SECRET?: string
@@ -18,11 +20,17 @@ type Turn = { role: 'user' | 'assistant'; content: string; sig?: string }
 export const MODEL = 'claude-haiku-5-5'
 // Groq's larger production text model: follows long rules more reliably than gpt-oss-20b.
 export const GROQ_MODEL = 'openai/gpt-oss-120b'
+// Same model on OpenRouter, so a fallback answer reads like a Groq one.
+export const OPENROUTER_MODEL = 'openai/gpt-oss-120b'
+// The lite alias: answers in about a second while the full Flash models are often saturated,
+// and Google keeps it pointing at a current model (gemini-2.5-flash was retired for new keys).
+export const GEMINI_MODEL = 'gemini-flash-lite-latest'
 const MAX_BODY_BYTES = 16_000
 const MAX_TURNS = 10 // sent to the model: the last five questions and answers
 const MAX_USER_CHARS = 500
 const MAX_ASSISTANT_CHARS = 1_500
 const LOCAL_LIMIT = { requests: 10, windowMs: 60_000 }
+const PROVIDER_TIMEOUT_MS = 15_000
 
 const ERRORS = {
   es: {
@@ -48,7 +56,7 @@ const ERRORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
   })
 
 // ---------- signing: the browser keeps the history, but cannot forge the assistant's turns ----------
@@ -56,7 +64,7 @@ const json = (body: unknown, status = 200) =>
 const encoder = new TextEncoder()
 
 async function hmacKey(env: Env) {
-  const secret = env.CHAT_SECRET || `chat-history:${env.GROQ_API_KEY ?? env.ANTHROPIC_API_KEY}`
+  const secret = env.CHAT_SECRET || `chat-history:${env.GROQ_API_KEY ?? env.OPENROUTER_API_KEY ?? env.GEMINI_API_KEY ?? env.ANTHROPIC_API_KEY}`
   return crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify'])
 }
 
@@ -68,17 +76,27 @@ const fromBase64Url = (text: string) => {
   return Uint8Array.from(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)), (c) => c.charCodeAt(0))
 }
 
-export async function sign(env: Env, content: string) {
-  return toBase64Url(await crypto.subtle.sign('HMAC', await hmacKey(env), encoder.encode(content)))
+// Each reply is signed together with the question it answers, so a visitor can neither forge
+// a reply nor swap an earlier question for one that never went through the checks.
+const signed = (question: string, reply: string) => encoder.encode(`${question}\u0000${reply}`)
+
+export async function sign(env: Env, question: string, reply: string) {
+  return toBase64Url(await crypto.subtle.sign('HMAC', await hmacKey(env), signed(question, reply)))
 }
 
-async function verify(env: Env, content: string, sig: string) {
+async function verify(env: Env, question: string, reply: string, sig: string) {
   try {
-    return await crypto.subtle.verify('HMAC', await hmacKey(env), fromBase64Url(sig), encoder.encode(content))
+    return await crypto.subtle.verify('HMAC', await hmacKey(env), fromBase64Url(sig), signed(question, reply))
   } catch {
     return false
   }
 }
+
+// Invisible and formatting characters (zero-width, bidi controls, variation selectors and the
+// Unicode "tag" block used to smuggle hidden text to models) are removed, and look-alike forms
+// such as fullwidth letters are folded by NFKC, so what the checks see is what the model sees.
+const INVISIBLE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F­͏؜ᅟᅠ឴឵᠋-᠏​-‏‪-‮⁠-⁯ㅤ︀-️﻿ﾠ]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu
+export const cleanInput = (text: string) => text.normalize('NFKC').replace(INVISIBLE, '').trim()
 
 // ---------- request checks ----------
 
@@ -124,13 +142,13 @@ async function parseTurns(raw: unknown, env: Env): Promise<Turn[] | 'long' | nul
     if (!item || typeof item !== 'object') return null
     const { role, content, sig } = item as Record<string, unknown>
     if (typeof content !== 'string') return null
-    const text = content.trim()
     const expected: Turn['role'] = i % 2 === 0 ? 'user' : 'assistant'
+    const text = expected === 'user' ? cleanInput(content) : content.trim()
     if (role !== expected || !text) return null
     if (expected === 'user' && text.length > MAX_USER_CHARS) return 'long'
     if (expected === 'assistant') {
       if (text.length > MAX_ASSISTANT_CHARS || typeof sig !== 'string') return null
-      if (!(await verify(env, text, sig))) return null
+      if (!(await verify(env, turns[i - 1].content, text, sig))) return null
     }
     turns.push({ role: expected, content: text })
   }
@@ -157,7 +175,14 @@ const INJECTION_PATTERNS = [
   /<\/?(pregunta|reglas|perfil|system)\b/i,
 ]
 
-export const isInjection = (text: string) => INJECTION_PATTERNS.some((pattern) => pattern.test(text))
+// Matched without accents too, so "instrucciónes" or "ígnora" cannot slip past a pattern.
+// Also checked with invisible characters read as spaces, in case they stand in for them.
+export const isInjection = (text: string) => {
+  const nfkc = text.normalize('NFKC')
+  const variants = [nfkc.replace(INVISIBLE, ''), nfkc.replace(INVISIBLE, ' ')]
+  const all = variants.flatMap((v) => [v, v.normalize('NFD').replace(/\p{M}/gu, '')])
+  return INJECTION_PATTERNS.some((pattern) => all.some((v) => pattern.test(v)))
+}
 
 // Signs that a reply quotes or describes the hidden instructions instead of answering.
 const LEAK_PATTERNS = [
@@ -202,7 +227,8 @@ class UpstreamError extends Error {
 async function post(fetcher: typeof fetch, url: string, headers: Record<string, string>, body: unknown, retries = 1): Promise<unknown> {
   let res: Response
   try {
-    res = await fetcher(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) })
+    // A provider that hangs must not hold the visitor: give up and let the next one answer.
+    res = await fetcher(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body), signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS) })
   } catch {
     throw new UpstreamError(0)
   }
@@ -220,25 +246,65 @@ async function post(fetcher: typeof fetch, url: string, headers: Record<string, 
   return res.json()
 }
 
-async function askAnthropic(key: string, messages: ModelMessage[], fetcher: typeof fetch) {
+type Ask = (messages: ModelMessage[], retries: number) => Promise<string>
+
+async function askAnthropic(key: string, messages: ModelMessage[], fetcher: typeof fetch, retries: number) {
   const data = (await post(fetcher, 'https://api.anthropic.com/v1/messages', { 'x-api-key': key, 'anthropic-version': '2023-06-01' }, {
     model: MODEL, max_tokens: 450, temperature: 0.3, system: SYSTEM_PROMPT, messages,
-  })) as { content?: { type: string; text?: string }[] }
+  }, retries)) as { content?: { type: string; text?: string }[] }
   return (data.content ?? []).filter((block) => block.type === 'text').map((block) => block.text ?? '').join('')
 }
 
-async function askGroq(key: string, messages: ModelMessage[], fetcher: typeof fetch) {
-  const data = (await post(fetcher, 'https://api.groq.com/openai/v1/chat/completions', { authorization: `Bearer ${key}` }, {
-    model: GROQ_MODEL,
+// Groq, OpenRouter and Gemini all speak the OpenAI chat completions format.
+async function askOpenAI(url: string, key: string, options: Record<string, unknown>, messages: ModelMessage[], fetcher: typeof fetch, retries: number) {
+  const data = (await post(fetcher, url, { authorization: `Bearer ${key}` }, {
     messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages],
-    // gpt-oss reasons briefly before answering and those tokens count here. Groq also counts
-    // this cap against the per-minute token quota, so it is kept just above what is needed.
-    max_completion_tokens: 600,
-    reasoning_effort: 'low',
-    include_reasoning: false,
     temperature: 0.3,
-  })) as { choices?: { message?: { content?: string | null } }[] }
+    ...options,
+  }, retries)) as { choices?: { message?: { content?: string | null } }[] }
   return data.choices?.[0]?.message?.content ?? ''
+}
+
+function providers(env: Env, fetcher: typeof fetch): Ask[] {
+  const list: (Ask | false)[] = [
+    !!env.GROQ_API_KEY && ((m, r) => askOpenAI('https://api.groq.com/openai/v1/chat/completions', env.GROQ_API_KEY!, {
+      model: GROQ_MODEL,
+      // gpt-oss reasons briefly before answering and those tokens count here. Groq also counts
+      // this cap against the per-minute token quota, so it is kept just above what is needed.
+      max_completion_tokens: 600,
+      reasoning_effort: 'low',
+      include_reasoning: false,
+    }, m, fetcher, r)),
+    !!env.OPENROUTER_API_KEY && ((m, r) => askOpenAI('https://openrouter.ai/api/v1/chat/completions', env.OPENROUTER_API_KEY!, {
+      model: OPENROUTER_MODEL,
+      max_tokens: 600,
+      reasoning: { effort: 'low', exclude: true },
+    }, m, fetcher, r)),
+    // Gemini's thinking tokens count against max_tokens, hence the larger cap.
+    !!env.GEMINI_API_KEY && ((m, r) => askOpenAI('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', env.GEMINI_API_KEY!, {
+      model: GEMINI_MODEL,
+      max_tokens: 1_500,
+      reasoning_effort: 'low',
+    }, m, fetcher, r)),
+    !!env.ANTHROPIC_API_KEY && ((m, r) => askAnthropic(env.ANTHROPIC_API_KEY!, m, fetcher, r)),
+  ]
+  return list.filter((ask): ask is Ask => !!ask)
+}
+
+// Tries each configured provider in order until one answers. Only the last one waits out a
+// short 429, since moving to the next provider is faster than waiting.
+async function askModels(asks: Ask[], messages: ModelMessage[]) {
+  let error: unknown
+  for (const [i, ask] of asks.entries()) {
+    try {
+      const raw = await ask(messages, i === asks.length - 1 ? 1 : 0)
+      if (raw.trim()) return raw
+      error = new UpstreamError(0)
+    } catch (e) {
+      error = e
+    }
+  }
+  throw error
 }
 
 // ---------- handler ----------
@@ -260,17 +326,26 @@ export async function handleChat(request: Request, env: Env, fetcher: typeof fet
 
   if (!originAllowed(request, env)) return json({ error: t.origin }, 403)
   if (!(request.headers.get('content-type') ?? '').includes('application/json')) return json({ error: t.bad }, 415)
-  if (!env.GROQ_API_KEY && !env.ANTHROPIC_API_KEY) return json({ error: t.config }, 503)
+  const asks = providers(env, fetcher)
+  if (!asks.length) return json({ error: t.config }, 503)
   if (await rateLimited(request, env)) return json({ error: t.rate }, 429)
 
   const turns = await parseTurns(body.messages, env)
   if (turns === 'long') return json({ error: t.long }, 400)
   if (!turns) return json({ error: t.bad }, 400)
 
-  // Only the newest question is new; earlier ones already passed this check.
-  if (isInjection(turns[turns.length - 1].content)) return json({ reply: REFUSAL[lang], sig: await sign(env, REFUSAL[lang]), offTopic: true })
+  // Only the newest question is new; earlier ones are bound to their signed replies.
+  const question = turns[turns.length - 1].content
+  if (isInjection(question)) return json({ reply: REFUSAL[lang], sig: await sign(env, question, REFUSAL[lang]), offTopic: true })
 
-  const messages = turns.map((turn) => ({
+  // Refused exchanges never reach the model, so failed attempts cannot build up over turns.
+  const refusals = new Set(Object.values(REFUSAL))
+  const kept = turns.filter((turn, i) => {
+    const pairReply = turn.role === 'user' ? turns[i + 1]?.content : turn.content
+    return !(pairReply && refusals.has(pairReply))
+  })
+
+  const messages = kept.map((turn) => ({
     role: turn.role,
     // idioma is the page language, reduced by the server to "es" or "en"; the visitor cannot inject text there.
     content: turn.role === 'user' ? `<pregunta idioma="${lang}">\n${neutralize(turn.content)}\n</pregunta>` : turn.content,
@@ -278,12 +353,12 @@ export async function handleChat(request: Request, env: Env, fetcher: typeof fet
 
   let raw: string
   try {
-    raw = env.GROQ_API_KEY ? await askGroq(env.GROQ_API_KEY, messages, fetcher) : await askAnthropic(env.ANTHROPIC_API_KEY!, messages, fetcher)
+    raw = await askModels(asks, messages)
   } catch (e) {
     const status = e instanceof UpstreamError ? e.status : 0
     // 429 here is the model provider's quota, not this visitor's limit.
     return json({ error: status === 429 ? t.busy : t.upstream }, status === 429 ? 429 : 502)
   }
   const { reply, offTopic } = cleanReply(raw, lang)
-  return json({ reply, sig: await sign(env, reply), offTopic })
+  return json({ reply, sig: await sign(env, question, reply), offTopic })
 }

@@ -468,17 +468,18 @@ button {
 
 /* ---------- about ---------- */
 
-.about-side {
-  display: grid;
-  gap: 2rem;
-}
-
 /* The slot keeps the layout; the figure inside moves and shrinks toward the flow line. */
 .avatar3d-slot {
   position: relative;
   width: min(100%, 22rem);
   aspect-ratio: 4 / 5;
   justify-self: center;
+}
+
+/* Text and facts on the left, the avatar beside them, so no column is left empty. */
+.about-grid > .avatar3d-slot {
+  grid-column: 2;
+  grid-row: 1 / span 2;
 }
 
 .avatar3d {
@@ -517,10 +518,25 @@ button {
   opacity: 0;
 }
 
-.avatar3d-bubble {
+.avatar3d-hit {
   position: absolute;
-  top: 6%;
-  right: -0.5rem;
+  inset: 4% 14%;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  cursor: pointer;
+}
+
+.avatar3d-hit:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 4px;
+}
+
+.avatar3d-bubble {
+  pointer-events: none;
+  position: absolute;
+  top: -0.5rem;
+  right: -1.5rem;
   margin: 0;
   padding: 0.45rem 0.75rem;
   border: 2px solid var(--text);
@@ -530,7 +546,7 @@ button {
   font-size: 0.95rem;
   font-weight: 600;
   white-space: nowrap;
-  animation: bubble-in 0.25s steps(3) 0.6s both;
+  animation: bubble-in 0.25s steps(3) both;
   transition: opacity 0.2s steps(2), translate 0.2s steps(2);
 }
 
@@ -561,8 +577,8 @@ button {
 .about-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(14rem, 1fr);
-  gap: clamp(2rem, 6vw, 5rem);
-  align-items: end;
+  gap: clamp(2rem, 4vw, 3rem) clamp(2rem, 6vw, 5rem);
+  align-items: start;
 }
 
 .about-text .word {
@@ -582,7 +598,9 @@ button {
 
 .facts {
   display: grid;
-  gap: 1.1rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1.1rem 2rem;
+  max-width: 40rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--line);
 }
@@ -973,6 +991,38 @@ button {
 .contact > * {
   max-width: var(--max);
   margin-inline: auto;
+}
+
+/* A real face where visitors decide to write: the same photo as the résumé. */
+.contact-person {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  margin-bottom: clamp(2rem, 5vh, 3rem);
+}
+
+.contact-person img {
+  width: clamp(6rem, 14vw, 8.5rem);
+  height: clamp(6rem, 14vw, 8.5rem);
+  border: 4px solid var(--ink-soft);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--cobalt), 0 18px 40px -14px rgb(47 84 255 / 0.55);
+  object-fit: cover;
+}
+
+.contact-person p {
+  display: grid;
+  line-height: 1.35;
+}
+
+.contact-person strong {
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  font-weight: 650;
+}
+
+.contact-person span {
+  color: var(--on-dark-muted);
+  font-size: clamp(0.92rem, 1.3vw, 1.05rem);
 }
 
 .contact-title {
@@ -1664,6 +1714,11 @@ button {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .about-grid > .avatar3d-slot {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
   .project:nth-child(even) .shot {
     order: 0;
   }
@@ -1747,8 +1802,7 @@ button {
   .step,
   .stack-group {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
+  }}
 
 @media (prefers-reduced-motion: reduce) {
   *,

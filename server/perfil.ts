@@ -10,21 +10,24 @@ export const PERFIL = `
 - Rol: desarrollador de software junior, full stack, enfocado en automatización e IA.
 - Ubicación: Piedecuesta, Santander, en el área metropolitana de Bucaramanga, Colombia.
 - Idiomas: español nativo, inglés nivel C1.
-- Qué busca: empleo como desarrollador. Abierto a trabajo remoto o presencial.
-- Contacto: correo ${CONTACT_EMAIL}, GitHub github.com/crisolano y LinkedIn (enlace en el portafolio). La hoja de vida se descarga desde el portafolio.
+- Qué busca: su primer empleo como desarrollador. Abierto a trabajo remoto o presencial.
+- Resumen (de su hoja de vida): desarrollador full stack junior que construye y publica productos reales, como el sitio en producción de una panadería, un copiloto de voz con IA y automatizaciones con n8n. Trabaja con React y TypeScript, Python y Java y bases de datos SQL, y despliega con Docker, Vercel y Cloudflare.
+- Contacto: correo ${CONTACT_EMAIL}, portafolio portafolio-cristian.pages.dev, GitHub github.com/crisolano y LinkedIn linkedin.com/in/cristian-ferney-solano-chaparro-5a695a433. La hoja de vida, en español y en inglés, se descarga desde el botón "Descargar CV" del portafolio.
 
 ## Experiencia
 - Lácteos La Esmeralda, 2026 hasta hoy. Contrato de aprendizaje como practicante full stack junior: desarrollo y mantenimiento de funcionalidades en el ciclo completo (análisis, implementación, pruebas y despliegue).
 
 ## Formación
-- Técnico en Desarrollo de Software, Campuslands, enero 2026 a enero 2027 (en curso). Formación intensiva por proyectos con Scrum: fundamentos de programación, bases de datos y trabajo en equipo.
+- Técnico en Desarrollo de Software Full Stack, Campuslands, enero 2026 a febrero 2027 (en curso). Formación intensiva por proyectos con Scrum: frontend, backend, bases de datos, despliegue y trabajo en equipo.
 - Técnico en Contabilización de Operaciones Financieras, SENA (Servicio Nacional de Aprendizaje), 2025.
 - Bachiller técnico comercial, Centro de Comercio de Piedecuesta, 2025.
-- Curso de programación con Python, Cisco Networking Academy.
+- Fundamentos de Python 1, Cisco Networking Academy, ofrecido por la Universidad Industrial de Santander, 30 horas, junio de 2023 (durante el bachillerato).
+- Curso de Desarrollo de Software con Python apoyado por IA, Campuslands y Eurecat Academy, 80 horas, terminado el 26 de noviembre de 2026 en Floridablanca, Santander.
+- Cyber Defense Academy, Campuslands, en curso, en paralelo con el técnico full stack. Formación en ciberseguridad defensiva.
 
 ## Herramientas que usa
 - Frontend: HTML, CSS, JavaScript, TypeScript, React, Tailwind CSS, Vite, GSAP y Lenis para animaciones.
-- Backend: Python (FastAPI, Django), Java (Spring Boot).
+- Backend: Python (FastAPI, Django), Java (Spring Boot), APIs REST.
 - Datos: MySQL, PostgreSQL, Supabase, SQLite.
 - Automatización e IA: n8n, Claude API, Gemini API, Groq, function calling, webhooks, LangChain dentro de n8n.
 - Entorno y equipo: Docker, Linux, Git, GitHub, Scrum, Gitflow. Despliega en Vercel y Cloudflare.
@@ -76,5 +79,6 @@ export const PERFIL = `
 - Diario de viaje: ejercicio de Markdown y Git.
 
 ## Este portafolio
-- Hecho por Cristian con React, TypeScript, Vite, GSAP y Lenis. El video del inicio se generó con IA (Higgsfield). Tiene un Cristian en 8 bits que recorre la página y este asistente de IA.
+- Proyecto individual, en producción en portafolio-cristian.pages.dev (Cloudflare Pages).
+- Hecho por Cristian con React, TypeScript, Vite, Three.js, GSAP y Lenis. El video del inicio se generó con IA (Higgsfield). Tiene un avatar 3D de Cristian que saluda y hace gestos al hacer clic, un Cristian en 8 bits que recorre la página y este asistente de IA, que responde sobre su perfil desde una función de Cloudflare que protege la clave y limita el abuso.
 `.trim()

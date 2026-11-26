@@ -4,7 +4,7 @@ export const links = {
   email: 'solanochaparrocristian101@gmail.com',
   github: 'https://github.com/crisolano',
   linkedin: 'https://www.linkedin.com/in/cristian-ferney-solano-chaparro-5a695a433/',
-  cv: '/cv-cristian-solano.pdf',
+  cv: { es: '/cv-cristian-solano.pdf', en: '/cv-cristian-solano-en.pdf' },
 }
 
 const repo = (name: string) => `${links.github}/${name}`
@@ -57,12 +57,17 @@ export const content = {
     downloadCv: 'Descargar CV',
     place: 'Bucaramanga, Colombia',
     aboutTitle: 'Sobre mí',
-    avatarHello: '¡Hola! Soy Cristian',
-    avatarAlt: 'Cristian en versión 3D vóxel, con sudadera gris, saludando',
+    avatar: {
+      hello: '¡Hola! Soy Cristian',
+      hint: 'Haz clic en mí',
+      label: 'Cristian en 3D: haz clic para ver un gesto',
+      alt: 'Cristian en versión 3D vóxel, con sudadera gris, saludando',
+      lines: ['¡Me encanta construir cosas!', 'Sí, busco empleo: remoto o presencial', '¡Tú! Escríbeme', '¡Hola otra vez!'],
+    },
     about:
       'Soy desarrollador full stack en formación en Campuslands y practicante en Lácteos La Esmeralda. Construyo cosas reales: un agente de voz con IA para seguridad vial, automatizaciones con n8n y sistemas hechos a la medida de un negocio o una comunidad. Me interesa más resolver un problema concreto que acumular ejercicios de tutorial.',
     facts: [
-      ['Formación', 'Campuslands, 2026–2027'],
+      ['Formación', 'Campuslands, hasta feb. 2027'],
       ['Práctica', 'Lácteos La Esmeralda'],
       ['Idiomas', 'Español nativo, inglés C1'],
       ['Ubicación', 'Bucaramanga, Santander'],
@@ -96,9 +101,12 @@ export const content = {
     careerTitle: 'Experiencia y formación',
     now: 'Actual',
     career: [
-      { role: 'Bachiller Técnico Comercial', place: 'Educación media', when: '', text: 'Base en gestión comercial y contable.' },
-      { role: 'Programación con Python', place: 'Cisco Networking Academy', when: '', text: 'Fundamentos de programación y resolución de problemas con Python.' },
-      { role: 'Desarrollo de Software', place: 'Campuslands', when: '2026–2027', text: 'Formación intensiva: fundamentos de programación, bases de datos y trabajo por proyectos con Scrum.' },
+      { role: 'Fundamentos de Python 1', place: 'Cisco Networking Academy · Universidad Industrial de Santander', when: '2023', text: 'Curso de 30 horas: fundamentos de programación, algoritmos y depuración de scripts en Python, durante el bachillerato.' },
+      { role: 'Bachiller Técnico Comercial', place: 'Centro de Comercio de Piedecuesta', when: '2025', text: 'Base en gestión comercial y contable.' },
+      { role: 'Técnico en Contabilización de Operaciones Financieras', place: 'SENA', when: '2025', text: 'Registro contable, manejo de documentos financieros y operaciones comerciales.' },
+      { role: 'Técnico en Desarrollo de Software Full Stack', place: 'Campuslands', when: '2026 – feb. 2027', text: 'Formación intensiva por proyectos con Scrum: frontend, backend, bases de datos y despliegue.' },
+      { role: 'Desarrollo de Software con Python apoyado por IA', place: 'Campuslands y Eurecat Academy', when: '2026', text: 'Programación en Python usando herramientas de IA para diseñar, escribir y probar código.' },
+      { role: 'Cyber Defense Academy', place: 'Campuslands', when: 'now', text: 'Formación en ciberseguridad defensiva, en paralelo con el técnico full stack.' },
       { role: 'Practicante Full Stack Jr.', place: 'Lácteos La Esmeralda', when: 'now', text: 'Desarrollo y mantenimiento de funcionalidades full stack en el ciclo completo: análisis, implementación, pruebas y despliegue.' },
     ],
     stackTitle: 'Herramientas',
@@ -146,12 +154,17 @@ export const content = {
     downloadCv: 'Download résumé',
     place: 'Bucaramanga, Colombia',
     aboutTitle: 'About me',
-    avatarHello: "Hi! I'm Cristian",
-    avatarAlt: 'Cristian as a 3D voxel figure in a grey hoodie, waving',
+    avatar: {
+      hello: "Hi! I'm Cristian",
+      hint: 'Click me',
+      label: '3D Cristian: click to see a gesture',
+      alt: 'Cristian as a 3D voxel figure in a grey hoodie, waving',
+      lines: ['I love building things!', "Yes, I'm job hunting: remote or on-site", 'You! Write to me', 'Hi again!'],
+    },
     about:
       'I am a full stack developer training at Campuslands and interning at Lácteos La Esmeralda. I build real things: an AI voice agent for road safety, n8n automations and systems tailored to a business or a community. I care more about solving one concrete problem than piling up tutorial exercises.',
     facts: [
-      ['Training', 'Campuslands, 2026–2027'],
+      ['Training', 'Campuslands, until Feb 2027'],
       ['Internship', 'Lácteos La Esmeralda'],
       ['Languages', 'Native Spanish, English C1'],
       ['Location', 'Bucaramanga, Santander'],
@@ -185,9 +198,12 @@ export const content = {
     careerTitle: 'Experience and training',
     now: 'Now',
     career: [
-      { role: 'Commercial Technical Diploma', place: 'High school', when: '', text: 'Grounding in business and accounting.' },
-      { role: 'Programming with Python', place: 'Cisco Networking Academy', when: '', text: 'Programming fundamentals and problem solving with Python.' },
-      { role: 'Software Development', place: 'Campuslands', when: '2026–2027', text: 'Intensive training: programming fundamentals, databases and project work with Scrum.' },
+      { role: 'Python Essentials 1', place: 'Cisco Networking Academy · Universidad Industrial de Santander', when: '2023', text: '30-hour course: programming fundamentals, algorithms and debugging Python scripts, during high school.' },
+      { role: 'Commercial Technical Diploma', place: 'Centro de Comercio de Piedecuesta', when: '2025', text: 'Grounding in business and accounting.' },
+      { role: 'Financial Operations Accounting Technician', place: 'SENA', when: '2025', text: 'Bookkeeping, financial documents and business operations.' },
+      { role: 'Full Stack Software Development Technician', place: 'Campuslands', when: '2026 – Feb 2027', text: 'Intensive project-based training with Scrum: frontend, backend, databases and deployment.' },
+      { role: 'AI-Assisted Software Development with Python', place: 'Campuslands and Eurecat Academy', when: '2026', text: 'Python programming using AI tools to design, write and test code.' },
+      { role: 'Cyber Defense Academy', place: 'Campuslands', when: 'now', text: 'Defensive cybersecurity training, alongside the full stack program.' },
       { role: 'Full Stack Intern', place: 'Lácteos La Esmeralda', when: 'now', text: 'Building and maintaining full stack features across the whole cycle: analysis, implementation, testing and deployment.' },
     ],
     stackTitle: 'Tools',

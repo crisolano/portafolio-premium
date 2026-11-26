@@ -38,7 +38,7 @@ npm run lint     # oxlint
 - Al bajar desde el inicio: el video se acerca y se oscurece.
 - Una línea a la izquierda se llena con el scroll y enciende el punto de cada sección.
 - Un Cristian 8-bit recorre esa línea: baja de frente al hacer scroll hacia abajo, sube de espaldas al subir, parpadea cuando paras y salta y dice algo al llegar a cada sección (en celular solo salta). Su dibujo está en `src/sprite.ts` y su comportamiento en `src/Buddy.tsx`.
-- "Sobre mí": un Cristian 3D saluda. Al seguir bajando se pixela, se encoge y vuela hasta la línea, donde lo reemplaza el Cristian 8-bit. Está en `src/Avatar3D.tsx` (scroll y transformación) y `src/avatarScene.ts` (three.js). three.js y el modelo solo se descargan al acercarte a la sección; mientras tanto, y con "reducir movimiento", se ve la imagen fija.
+- "Sobre mí": un Cristian 3D saluda, respira en reposo, sigue el cursor con la cabeza y, al hacerle clic, salta, asiente, señala o vuelve a saludar (cada gesto con su frase en `content.ts`, `avatar.lines`). Al seguir bajando se pixela, se encoge y vuela hasta la línea, donde lo reemplaza el Cristian 8-bit. Está en `src/Avatar3D.tsx` (scroll y transformación) y `src/avatarScene.ts` (three.js). three.js y el modelo solo se descargan al acercarte a la sección; mientras tanto, y con "reducir movimiento", se ve la imagen fija.
 - "Qué hago": cada diagrama de flujo se enciende paso a paso y un pulso recorre las conexiones.
 - Proyectos: las capturas se abren como un obturador y se desplazan levemente (parallax).
 - Experiencia: la línea de tiempo se dibuja con el scroll.
@@ -48,14 +48,14 @@ npm run lint     # oxlint
 
 - `public/media/hero.mp4`, `hero.webm` y `hero-poster.webp`: video en bucle del inicio (imagen con Nano Banana Pro, animada con Seedance 2.0).
 - `public/media/avatar.webp` y `avatar-idle|thinking|talking.{webm,mp4}`: el avatar pixel art del chat (retrato con Nano Banana Pro a partir del Cristian 8-bit, animado con Seedance 2.0). El chat muestra "thinking" mientras espera la respuesta y "talking" mientras la escribe.
-- `public/media/avatar-3d.glb` y `avatar-3d.webp`: el avatar 3D con su saludo. La figura de cuerpo completo se generó con Nano Banana Pro y se convirtió a 3D con SAM 3D (Higgsfield); el esqueleto, el saludo y la imagen fija se hicieron en Blender. Los originales editables están en `modelo-3d/` (`avatar-cristian.blend`).
+- `public/media/avatar-3d.glb` y `avatar-3d.webp`: el avatar 3D con su saludo. La figura de cuerpo completo se generó con Nano Banana Pro y se convirtió a 3D con SAM 3D (Higgsfield); el esqueleto, las animaciones (Reposo, Saludo, Salto, Asentir, Senalar) y la imagen fija se hicieron en Blender, tomando como guía una hoja de poses generada con Magnific. Los originales editables están en `modelo-3d/` (`avatar-cristian.blend`).
 - `public/projects/gestion.webp`: portada del proyecto *Gestión Operativa Campuslands*.
 - Los logos de herramientas vienen de [Simple Icons](https://simpleicons.org); la taza de Java sale de su versión 6.23.0, la última que la tenía. Groq y Scrum no tienen logo ahí y muestran su nombre.
 - `public/og-image.jpg`: fondo generado con Higgsfield; el texto se añadió aparte con la fuente Archivo.
 
 ## Asistente de IA
 
-El botón "Pregúntale a mi IA" abre un chat que responde sobre Cristian usando `openai/gpt-oss-120b` en Groq (si existe `GROQ_API_KEY`) o, como alternativa, Claude Haiku 5.5 de Anthropic (si solo existe `ANTHROPIC_API_KEY`). No hay entrenamiento: en cada pregunta el modelo recibe la ficha de `server/perfil.ts` y solo puede responder con lo que dice ahí. Para cambiar lo que sabe, edita ese archivo.
+El botón "Pregúntale a mi IA" abre un chat que responde sobre Cristian usando `openai/gpt-oss-120b` en Groq (`GROQ_API_KEY`). Si Groq falla o se queda sin cuota, prueba los respaldos que tengan clave, en este orden: el mismo modelo en OpenRouter (`OPENROUTER_API_KEY`), Gemini Flash Lite (`GEMINI_API_KEY`) y Claude Haiku 5.5 (`ANTHROPIC_API_KEY`). Con una sola clave basta. No hay entrenamiento: en cada pregunta el modelo recibe la ficha de `server/perfil.ts` y solo puede responder con lo que dice ahí. Para cambiar lo que sabe, edita ese archivo.
 
 Cómo está armado:
 
@@ -87,7 +87,7 @@ Defensas contra abuso y prompt injection:
 1. En Cloudflare: Workers & Pages → Create → Pages → conecta el repositorio de GitHub.
 2. Build command: `npm run build`. Build output directory: `dist`. La carpeta `functions/` se detecta sola.
 3. En el proyecto: Settings → Variables and Secrets (en algunas cuentas aparece como Environment variables) → Add, tipo **Secret**, nombre `GROQ_API_KEY`, valor tu clave, en Production. Vuelve a desplegar para que la tome.
-   - Alternativa desde la terminal: `npx wrangler login` y luego `npx wrangler pages secret put GROQ_API_KEY --project-name portafolio-cristian` (te pide la clave sin mostrarla).
+   - Alternativa desde la terminal: `npx wrangler login` y luego `npx wrangler pages secret put GROQ_API_KEY --project-name portafolio-cristian` (te pide la clave sin mostrarla). Repite el comando con `OPENROUTER_API_KEY` y `GEMINI_API_KEY` para activar los respaldos.
 4. Si usas un dominio propio, funciona sin cambios. Solo si llamas a la API desde otro dominio distinto, agrega la variable `ALLOWED_ORIGINS` con esos dominios separados por comas.
 5. Recomendado: si el sitio usa un dominio propio en Cloudflare, en Security → WAF → Rate limiting rules crea una regla para la ruta `/api/chat` (por ejemplo, 20 peticiones por minuto por IP).
 6. Pon un límite de gasto en tu cuenta de Groq (o de Anthropic), para que un abuso nunca te cueste más de lo que decidas.
