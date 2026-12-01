@@ -53,12 +53,16 @@ export async function createAvatarScene(canvas: HTMLCanvasElement, url: string):
   camera.position.set(0, CAM_Y, CAM_Z)
   camera.lookAt(0, CAM_Y, 0)
 
-  scene.add(new HemisphereLight(0xffffff, 0x9aa0a8, 1.9))
-  const key = new DirectionalLight(0xfff3e4, 2.1)
+  // Tuned to match the Blender poster: a bright soft sky, a warm key and a frontal fill, so
+  // the figure does not darken when the live canvas replaces the poster.
+  scene.add(new HemisphereLight(0xffffff, 0xc9ccd2, 2.6))
+  const key = new DirectionalLight(0xfff3e4, 2.2)
   key.position.set(2.2, 3, 2.6)
+  const fill = new DirectionalLight(0xffffff, 1.1)
+  fill.position.set(-1.2, 1.4, 3.5)
   const rim = new DirectionalLight(0xffffff, 1.2)
   rim.position.set(-1.5, 2.6, -2.8)
-  scene.add(key, rim)
+  scene.add(key, fill, rim)
 
   const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url)
   scene.add(gltf.scene)
