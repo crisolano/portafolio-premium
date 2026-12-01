@@ -32,6 +32,16 @@ export const PERFIL = `
 - Automatización e IA: n8n, Claude API, Gemini API, Groq, function calling, webhooks, LangChain dentro de n8n.
 - Entorno y equipo: Docker, Linux, Git, GitHub, Scrum, Gitflow. Despliega en Vercel y Cloudflare.
 
+## Habilidades blandas (cada una con el hecho que la respalda)
+- Trabajo en equipo con Scrum: formación por proyectos en Campuslands con Scrum y trabajo en equipo; proyectos en equipo como Gestión Operativa Campuslands (4 personas), Acme School (3) y Agroflow.
+- Organización y coordinación: en el hackathon de Gestión Operativa definió los sprints por desarrollador, el flujo Gitflow, la guía de desarrollo y el orden de integración de los pull requests.
+- Visión de producto: fue Product Owner en Agroflow y mantuvo el product backlog.
+- Trato con clientes reales: construyó y publicó el sitio de la Panadería Ricuras del Maíz para un negocio real, dejando solo información confirmada por el negocio.
+- Honestidad y criterio: al reconstruir el prototipo de la panadería quitó precios, testimonios e historia inventados.
+- Trabajo bajo presión: construyó el Copiloto de Seguridad Vial solo, en una jornada, para un hackathon.
+- Aprendizaje continuo: cursa en paralelo el técnico full stack y la Cyber Defense Academy, y terminó el curso de Python apoyado por IA.
+- Comunicación: español nativo e inglés C1; escribe guías y README de entrega.
+
 ## Proyectos (de su GitHub, github.com/crisolano)
 
 ### 1. Copiloto de Seguridad Vial (proyecto individual)
