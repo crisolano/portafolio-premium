@@ -1001,13 +1001,25 @@ button {
   margin-bottom: clamp(2rem, 5vh, 3rem);
 }
 
+.contact-person a {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  transition: transform 0.25s ease;
+}
+
 .contact-person img {
+  display: block;
   width: clamp(6rem, 14vw, 8.5rem);
   height: clamp(6rem, 14vw, 8.5rem);
   border: 4px solid var(--ink-soft);
   border-radius: 50%;
   box-shadow: 0 0 0 2px var(--cobalt), 0 18px 40px -14px rgb(47 84 255 / 0.55);
   object-fit: cover;
+}
+
+.contact-person a:hover {
+  transform: scale(1.05);
 }
 
 .contact-person p {

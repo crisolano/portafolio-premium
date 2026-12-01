@@ -242,7 +242,9 @@ export default function App() {
 
       <footer className="contact" id="contact">
         <div className="contact-person">
-          <img src="/media/cristian.webp" alt={lang === 'es' ? 'Foto de Cristian Solano' : 'Photo of Cristian Solano'} width={377} height={377} loading="lazy" />
+          <a href={links.linkedin} target="_blank" rel="noreferrer">
+            <img src="/media/cristian.webp" alt={lang === 'es' ? 'LinkedIn de Cristian Solano' : 'Cristian Solano on LinkedIn'} width={377} height={377} loading="lazy" />
+          </a>
           <p><strong>Cristian Solano</strong><span>{t.role}</span></p>
         </div>
         <h2 className="contact-title">{t.contactTitle}</h2>
