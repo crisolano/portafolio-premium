@@ -2,6 +2,10 @@
 
 Portafolio personal de Cristian Solano, desarrollador full stack (automatización e IA). Bilingüe (español / inglés), con un video de fondo en el inicio y animaciones ligadas al scroll.
 
+🔗 **En vivo:** [portafolio-cristian.pages.dev](https://portafolio-cristian.pages.dev/)
+
+![Inicio del portafolio](docs/screenshot.png)
+
 ## Stack
 
 - React 19 + TypeScript + Vite
